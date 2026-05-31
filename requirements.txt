@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+pandas
+requests
+ultralytics
+opencv-python-headless
+torch --index-url https://download.pytorch.org/whl/cpu

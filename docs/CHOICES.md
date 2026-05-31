@@ -1,0 +1,10 @@
+# Engineering Choices & Trade-offs
+
+### 1. Detection and Tracking Model Selection
+For the computer vision layer, I selected the YOLOv8-Nano model (`yolov8n.pt`) paired with the ByteTrack algorithm. I evaluated using a more complex Vision-Language Model (VLM) for direct state tracking, but rejected it because a VLM would introduce massive computational latency and would not run efficiently on standard consumer infrastructure. YOLOv8 provides a high frame processing rate (FPS) while ByteTrack effectively maps person bounding box coordinates across overlapping frames by computing Kalman filter trajectories. This satisfies our constraint of building a production-aware, low-latency data engine.
+
+### 2. Ingestion Event Schema Design
+The schema design separates instantaneous spatial markers from cumulative session data. Every event is forced to validate against a strict structure using Pydantic fields before database transmission. I intentionally embedded an internal `session_seq` ordinal integer sequence directly into the metadata block. This design choice shifts the computational sorting load away from heavy backend database queries and onto the client-side detection worker, allowing the ingestion database layer to process batches of up to 500 records smoothly without creating locks.
+
+### 3. API Architecture and Database Strategy
+I selected SQLite as the core storage engine for this implementation. While a distributed system might look better on paper, SQLite runs inside a local file lock framework which removes the operational complexity of managing external database network ports during a rapid containerized deployment. To support real-time metrics calculation without caching stales, I optimized the table schema with a combined index on `store_id` and `visitor_id`. This allows the backend to perform instant deduplication and time-window joins against external CSV transaction structures.

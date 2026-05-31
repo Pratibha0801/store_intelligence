@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.zip
+.DS_Store
+store_intelligence.db
+yolov8n.pt
+CCTV Footage/
+events/detected_events.jsonl
